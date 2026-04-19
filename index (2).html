@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kinet IA — Sandbox Fase 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --k-black: #0a0a0f;
+    --k-surface: #111118;
+    --k-card: #16161f;
+    --k-border: rgba(255,255,255,0.07);
+    --k-border-active: rgba(255,255,255,0.18);
+    --k-purple: #7c5cfc;
+    --k-purple-dim: rgba(124,92,252,0.12);
+    --k-purple-glow: rgba(124,92,252,0.35);
+    --k-teal: #00e5b4;
+    --k-teal-dim: rgba(0,229,180,0.1);
+    --k-amber: #ffb547;
+    --k-amber-dim: rgba(255,181,71,0.1);
+    --k-red: #ff5470;
+    --k-red-dim: rgba(255,84,112,0.1);
+    --k-text: #f0f0f8;
+    --k-text-2: rgba(240,240,248,0.55);
+    --k-text-3: rgba(240,240,248,0.3);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--k-black);
+    color: var(--k-text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(124,92,252,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,252,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── AMBIENT GLOW ─── */
+  .ambient {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+  .ambient-1 { background: var(--k-purple); top: -200px; right: -100px; }
+  .ambient-2 { background: var(--k-teal); bottom: -200px; left: -100px; }
+
+  /* ─── LAYOUT ─── */
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    padding: 32px 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--k-border);
+    margin-bottom: 32px;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--k-purple), #4f3de0);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    color: #fff;
+    box-shadow: 0 0 24px var(--k-purple-glow);
+  }
+
+  .logo-text { line-height: 1.15; }
+  .logo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .logo-sub { font-size: 11px; color: var(--k-text-2); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .badge-phase { background: var(--k-purple-dim); color: var(--k-purple); border: 1px solid rgba(124,92,252,0.25); }
+  .badge-live { background: var(--k-teal-dim); color: var(--k-teal); border: 1px solid rgba(0,229,180,0.2); }
+  .badge-live::before { content: '● '; font-size: 8px; }
+
+  /* ─── NAV TABS ─── */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--radius);
+    padding: 5px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    flex: 1;
+    min-width: 130px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--k-text-2);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .nav-tab .tab-icon {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .nav-tab:hover { color: var(--k-text); background: rgba(255,255,255,0.04); }
+  .nav-tab.active {
+    background: var(--k-purple-dim);
+    color: #c4b0ff;
+    border: 1px solid rgba(124,92,252,0.25);
+  }
+  .nav-tab.active .tab-icon { background: var(--k-purple-dim); }
+
+  /* ─── PANELS ─── */
+  .panel { display: none; animation: fadeIn 0.25s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .section-sub { font-size: 13px; color: var(--k-text-2); }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--k-card);
+    border: 1px solid var(--k-border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--k-text-2);
+    margin-bottom: 16px;
+  }
+
+  /* ─── GRID ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media(max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* ─── METRIC CARD ─── */
+  .metric-card {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .metric-card:hover { border-color: var(--k-border-active); }
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .metric-lbl { font-size: 11px; color: var(--k-text-2); letter-spacing: 0.04em; }
+
+  /* ─── SLIDER ROW ─── */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .slider-label {
+    font-size: 12px;
+    color: var(--k-text-2);
+    min-width: 160px;
+  }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--k-purple);
+    box-shadow: 0 0 8px var(--k-purple-glow);
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 22px;
+    text-align: right;
+    color: var(--k-purple);
+  }
+
+  /* ─── OUTPUT BOX ─── */
+  .output-box {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-left: 3px solid var(--k-purple);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--k-text);
+    margin-top: 12px;
+    min-height: 64px;
+    transition: border-left-color 0.3s;
+  }
+
+  .output-box.alert { border-left-color: var(--k-red); }
+  .output-box.warn { border-left-color: var(--k-amber); }
+  .output-box.ok { border-left-color: var(--k-teal); }
+
+  /* ─── STATUS CHIP ─── */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .chip-purple { background: var(--k-purple-dim); color: #c4b0ff; }
+  .chip-teal { background: var(--k-teal-dim); color: var(--k-teal); }
+  .chip-amber { background: var(--k-amber-dim); color: var(--k-amber); }
+  .chip-red { background: var(--k-red-dim); color: var(--k-red); }
+
+  /* ─── PROGRESS BAR ─── */
+  .prog-wrap { margin: 6px 0; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--k-text-2); margin-bottom: 4px; }
+  .prog-track { height: 4px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+  /* ─── DATABASE SCHEMA ─── */
+  .schema-box {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    overflow-x: auto;
+    color: var(--k-text-2);
+  }
+  .sk { color: #c4b0ff; }
+  .sv { color: var(--k-teal); }
+  .sc { color: rgba(255,255,255,0.25); font-style: italic; }
+  .sn { color: var(--k-amber); }
+
+  /* ─── SCHEMA TABS ─── */
+  .schema-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .schema-tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--k-border);
+    background: transparent;
+    color: var(--k-text-2);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .schema-tab:hover { border-color: var(--k-border-active); color: var(--k-text); }
+  .schema-tab.active { background: var(--k-purple-dim); color: #c4b0ff; border-color: rgba(124,92,252,0.3); }
+
+  /* ─── PROFILE BUTTONS ─── */
+  .profile-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .profile-tab {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--k-border);
+    background: transparent;
+    color: var(--k-text-2);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .profile-tab:hover { border-color: var(--k-border-active); color: var(--k-text); }
+  .profile-tab.active { background: var(--k-purple-dim); color: #c4b0ff; border-color: rgba(124,92,252,0.3); }
+
+  /* ─── ATHLETE CARD ─── */
+  .athlete-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .avatar {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .crisis-box {
+    background: rgba(255,84,112,0.06);
+    border: 1px solid rgba(255,84,112,0.15);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: rgba(255,150,162,0.9);
+    margin-bottom: 14px;
+  }
+  .crisis-label { font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--k-red); margin-bottom: 4px; font-weight: 600; }
+
+  /* ─── KINET RESPONSE ─── */
+  .kinet-response {
+    background: var(--k-purple-dim);
+    border: 1px solid rgba(124,92,252,0.2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e2d9ff;
+    margin-top: 12px;
+    position: relative;
+  }
+  .kinet-response::before {
+    content: 'Kinet IA';
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--k-purple);
+    margin-bottom: 6px;
+  }
+
+  .adjustment-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--k-teal-dim);
+    border: 1px solid rgba(0,229,180,0.15);
+    color: var(--k-teal);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 100px;
+    margin: 3px 3px 3px 0;
+  }
+
+  /* ─── MEDIA CARDS ─── */
+  .media-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .media-item:hover { border-color: var(--k-border-active); }
+  .media-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .media-info { flex: 1; }
+  .media-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .media-desc { font-size: 11px; color: var(--k-text-2); line-height: 1.5; }
+  .media-priority { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* ─── SELECT ─── */
+  select {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--radius-sm);
+    color: var(--k-text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    padding: 9px 14px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  select:hover, select:focus { border-color: var(--k-border-active); }
+
+  /* ─── CEM MODULE ─── */
+  .cem-dimension {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .cem-dim-label { font-size: 12px; min-width: 90px; color: var(--k-text-2); }
+  .cem-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .cem-fill { height: 100%; border-radius: 3px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+  .cem-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    min-width: 32px;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  /* ─── FOOTER MODULE ─── */
+  .module-footer {
+    border-top: 1px solid var(--k-border);
+    padding-top: 14px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .module-footer-label { font-size: 11px; color: var(--k-text-3); }
+
+  /* ─── SEPARATOR ─── */
+  .sep { height: 1px; background: var(--k-border); margin: 16px 0; }
+
+  /* ─── ALGO BOX ─── */
+  .algo-box {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-left: 3px solid var(--k-purple);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    color: var(--k-text-2);
+    margin-top: 10px;
+    overflow-x: auto;
+  }
+  .ak { color: #c4b0ff; }
+  .av { color: var(--k-teal); }
+  .ac { color: rgba(255,255,255,0.22); }
+  .an { color: var(--k-amber); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-mark">K</div>
+      <div class="logo-text">
+        <div class="logo-title">Kinet IA</div>
+        <div class="logo-sub">Sandbox · Fase 3 · Desarrollo</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-phase">Fase 3</span>
+      <span class="badge badge-live">Sandbox activo</span>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel('motor')">
+      <span class="tab-icon">⚡</span> Motor Adaptación
+    </button>
+    <button class="nav-tab" onclick="showPanel('db')">
+      <span class="tab-icon">🗄</span> Base de Datos
+    </button>
+    <button class="nav-tab" onclick="showPanel('media')">
+      <span class="tab-icon">🎬</span> Orquestador
+    </button>
+    <button class="nav-tab" onclick="showPanel('perfiles')">
+      <span class="tab-icon">👤</span> Perfiles de Estrés
+    </button>
+    <button class="nav-tab" onclick="showPanel('cem')">
+      <span class="tab-icon">⚖</span> Coef. Moral
+    </button>
+    <button class="nav-tab" onclick="showPanel('algo')">
+      <span class="tab-icon">{ }</span> Algoritmos
+    </button>
+  </div>
+
+  <!-- ════════ PANEL 1: MOTOR ════════ -->
+  <div id="panel-motor" class="panel active">
+    <div class="section-header">
+      <div class="section-title">Motor de Adaptación en Tiempo Real</div>
+      <div class="section-sub">CicloPlanner — ajusta el mesociclo según fatiga, emoción y ritmo del atleta</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Parámetros de entrada</div>
+        <div class="slider-row">
+          <span class="slider-label">Fatiga reportada (F)</span>
+          <input type="range" id="fatigue" min="0" max="10" value="3" step="1" oninput="recalculate()">
+          <span class="slider-val" id="fv">3</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Desorientación emocional</span>
+          <input type="range" id="emotion" min="0" max="10" value="2" step="1" oninput="recalculate()">
+          <span class="slider-val" id="ev">2</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Readiness (R)</span>
+          <input type="range" id="readiness" min="0" max="10" value="8" step="1" oninput="recalculate()">
+          <span class="slider-val" id="rv">8</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">RPE percibido</span>
+          <input type="range" id="rpe" min="1" max="10" value="7" step="1" oninput="recalculate()">
+          <span class="slider-val" id="rpv">7</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Semana mesociclo</span>
+          <input type="range" id="week" min="1" max="16" value="3" step="1" oninput="recalculate()">
+          <span class="slider-val" id="wv">3</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Carga base L_base</span>
+          <input type="range" id="lbase" min="40" max="100" value="75" step="5" oninput="recalculate()">
+          <span class="slider-val" id="lv">75</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="metric-card">
+            <div class="metric-val" id="m-load" style="color:var(--k-purple)">72%</div>
+            <div class="metric-lbl">Carga ajustada TL_w</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="m-cem" style="color:var(--k-teal)">84</div>
+            <div class="metric-lbl">Coef. moral CEM</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="m-rec" style="color:var(--k-amber)">1d</div>
+            <div class="metric-lbl">Días recuperación</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="m-macro" style="font-size:16px">12–14 sem</div>
+            <div class="metric-lbl">Duración macrociclo</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Estado del sistema</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="chip" id="chip-estado">Procesando...</span>
+            <span class="chip chip-purple" id="chip-delta">Δ: —</span>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-label"><span>Carga ajustada</span><span id="prog-load-lbl">72%</span></div>
+            <div class="prog-track"><div class="prog-fill" id="prog-load" style="width:72%;background:var(--k-purple)"></div></div>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-label"><span>Bienestar integral</span><span id="prog-cem-lbl">84%</span></div>
+            <div class="prog-track"><div class="prog-fill" id="prog-cem" style="width:84%;background:var(--k-teal)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="output-box" id="motor-output">Ajustando parámetros del mesociclo...</div>
+
+    <div style="margin-top:16px">
+      <div class="card">
+        <div class="card-title">Algoritmo CicloPlanner — compute_weekly_load()</div>
+        <div class="algo-box">
+<span class="ak">def</span> compute_weekly_load(L_base, R, F, Mood, week_index):
+    mood_adjust = {
+        <span class="av">"desorientación"</span>: <span class="an">-0.15</span>,
+        <span class="av">"presión alto rendimiento"</span>: <span class="an">-0.20</span>,
+        <span class="av">"motivación alta dispersa"</span>: <span class="an">+0.05</span>,
+        <span class="av">"fatiga acumulada"</span>: <span class="an">-0.25</span>,
+        <span class="av">"neutral"</span>: <span class="an">0.0</span>
+    }.get(Mood, <span class="an">0.0</span>)
+
+    readiness_factor = (R - <span class="an">0.5</span>) * <span class="an">0.4</span>   <span class="ac">## +/- 0.2 around neutral</span>
+    fatigue_factor   = F * <span class="an">0.5</span>            <span class="ac">## 0..0.5</span>
+    delta = mood_adjust + readiness_factor - fatigue_factor
+
+    L_min = L_base * <span class="an">0.6</span>
+    L_max = L_base * <span class="an">1.25</span>
+    TL_w  = L_base * (<span class="an">1</span> + delta)
+    <span class="ak">return</span> clamp(TL_w, L_min, L_max)   <span class="ac">## seguridad garantizada</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL 2: BASE DE DATOS ════════ -->
+  <div id="panel-db" class="panel">
+    <div class="section-header">
+      <div class="section-title">Base de Datos "Vida y Deporte"</div>
+      <div class="section-sub">Esquema relacional — métricas físicas + progreso ético y emocional</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Entidades del modelo</div>
+        <div class="schema-tabs" id="schema-tab-group">
+          <button class="schema-tab active" onclick="showSchema('users')">users</button>
+          <button class="schema-tab" onclick="showSchema('sessions')">training_sessions</button>
+          <button class="schema-tab" onclick="showSchema('emotional')">emotional_logs</button>
+          <button class="schema-tab" onclick="showSchema('moral')">moral_coeff</button>
+          <button class="schema-tab" onclick="showSchema('media')">media_prescriptions</button>
+        </div>
+        <div class="schema-box" id="schema-display"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Consulta integrada en vivo</div>
+        <div style="margin-bottom:12px">
+          <label style="font-size:11px;color:var(--k-text-2);display:block;margin-bottom:6px">Atleta simulado</label>
+          <select id="db-athlete" onchange="updateDbQuery()">
+            <option value="ana">Ana Torres — velocista 100m</option>
+            <option value="carlos">Carlos Ruiz — futbolista</option>
+            <option value="maya">Maya Chen — nadadora 200m</option>
+          </select>
+        </div>
+        <div class="schema-box" id="db-output" style="min-height:260px"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Arquitectura de servicios — Data Layer</div>
+      <div class="grid-3" style="margin-top:4px">
+        <div style="background:var(--k-surface);border:1px solid var(--k-border);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--k-purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">CicloPlanner</div>
+          <div style="font-size:12px;color:var(--k-text-2);line-height:1.6">Macro/meso/microciclos · Ajuste de carga · Validación de seguridad · Trazabilidad de cambios</div>
+        </div>
+        <div style="background:var(--k-surface);border:1px solid var(--k-border);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--k-teal);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">EmoMap + EthicsEngine</div>
+          <div style="font-size:12px;color:var(--k-text-2);line-height:1.6">Clasificación emocional · CEM dinámico · Derivación a apoyo humano · Consentimiento</div>
+        </div>
+        <div style="background:var(--k-surface);border:1px solid var(--k-border);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--k-amber);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">ContentEngine + DecisionEngine</div>
+          <div style="font-size:12px;color:var(--k-text-2);line-height:1.6">Orquestación multimedia · Respuestas contextuales · A/B testing · KPIs de adherencia</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL 3: ORQUESTADOR ════════ -->
+  <div id="panel-media" class="panel">
+    <div class="section-header">
+      <div class="section-title">Orquestador Multimedia</div>
+      <div class="section-sub">ContentEngine — asocia estados emocionales con tipos de contenido en tiempo real</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Estado del atleta</div>
+        <div style="margin-bottom:14px">
+          <label style="font-size:11px;color:var(--k-text-2);display:block;margin-bottom:6px">Estado de ánimo (EmoMap)</label>
+          <select id="mood" onchange="orchestrate()">
+            <option value="low_motivation">Baja motivación</option>
+            <option value="tech_doubt">Duda técnica</option>
+            <option value="overtraining">Sobreentrenamiento</option>
+            <option value="high_confidence">Alta confianza</option>
+            <option value="pre_comp_anxiety">Ansiedad pre-competencia</option>
+            <option value="injury_fear">Miedo a lesión</option>
+          </select>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Intensidad del estado</span>
+          <input type="range" id="mood-int" min="1" max="5" value="3" step="1" oninput="orchestrate()">
+          <span class="slider-val" id="miv">3</span>
+        </div>
+        <div class="sep"></div>
+        <div id="media-state-display"></div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">Prescripción multimedia generada</div>
+          <div id="media-output"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL 4: PERFILES ════════ -->
+  <div id="panel-perfiles" class="panel">
+    <div class="section-header">
+      <div class="section-title">Pruebas de Estrés de Personalidad</div>
+      <div class="section-sub">5 perfiles de alto rendimiento con diferentes crisis — validación de tono y precisión técnica</div>
+    </div>
+
+    <div class="profile-tabs" id="profile-tab-group">
+      <button class="profile-tab active" onclick="showProfile(0)">Ana — lesión</button>
+      <button class="profile-tab" onclick="showProfile(1)">Carlos — confianza</button>
+      <button class="profile-tab" onclick="showProfile(2)">Maya — sobreentrenamiento</button>
+      <button class="profile-tab" onclick="showProfile(3)">Diego — bloqueo mental</button>
+      <button class="profile-tab" onclick="showProfile(4)">Sofía — presión externa</button>
+    </div>
+
+    <div id="profile-output"></div>
+  </div>
+
+  <!-- ════════ PANEL 5: CEM ════════ -->
+  <div id="panel-cem" class="panel">
+    <div class="section-header">
+      <div class="section-title">Coeficiente de Entendimiento Moral (CEM)</div>
+      <div class="section-sub">EthicsEngine — parámetros formales del razonamiento ético de Kinet IA</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Dimensiones del CEM</div>
+        <div class="slider-row">
+          <span class="slider-label">Autonomía del atleta</span>
+          <input type="range" id="cem-autonomy" min="0" max="100" value="82" step="1" oninput="updateCEM()">
+          <span class="slider-val" id="cem-av">82</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Resiliencia</span>
+          <input type="range" id="cem-resilience" min="0" max="100" value="76" step="1" oninput="updateCEM()">
+          <span class="slider-val" id="cem-rv">76</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Empatía</span>
+          <input type="range" id="cem-empathy" min="0" max="100" value="88" step="1" oninput="updateCEM()">
+          <span class="slider-val" id="cem-ev">88</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Integridad del proceso</span>
+          <input type="range" id="cem-integrity" min="0" max="100" value="91" step="1" oninput="updateCEM()">
+          <span class="slider-val" id="cem-iv">91</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Seguridad (safety)</span>
+          <input type="range" id="cem-safety" min="0" max="100" value="95" step="1" oninput="updateCEM()">
+          <span class="slider-val" id="cem-sv">95</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Integración vida-deporte</span>
+          <input type="range" id="cem-life" min="0" max="100" value="78" step="1" oninput="updateCEM()">
+          <span class="slider-val" id="cem-lv">78</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="text-align:center;padding:28px">
+          <div style="font-size:11px;color:var(--k-text-2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px">CEM Compuesto</div>
+          <div id="cem-big" style="font-family:'Syne',sans-serif;font-size:64px;font-weight:800;line-height:1;margin-bottom:8px;color:var(--k-teal)">85.0</div>
+          <div style="font-size:12px;color:var(--k-text-2);margin-bottom:18px">Escala 0–100 · 50 = neutro · ≥80 = excelente</div>
+          <div id="cem-chip" class="chip chip-teal" style="margin:0 auto;width:fit-content">Nivel ético alto</div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Impacto en las recomendaciones</div>
+          <div id="cem-impact"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Matriz de parámetros (Tabla 2 — EthicsEngine)</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--k-border)">
+              <th style="text-align:left;padding:8px 10px;color:var(--k-text-2);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase">Parámetro</th>
+              <th style="text-align:left;padding:8px 10px;color:var(--k-text-2);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase">Peso</th>
+              <th style="text-align:left;padding:8px 10px;color:var(--k-text-2);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase">Función</th>
+              <th style="text-align:left;padding:8px 10px;color:var(--k-text-2);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase">Umbral de alerta</th>
+            </tr>
+          </thead>
+          <tbody id="cem-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL 6: ALGORITMOS ════════ -->
+  <div id="panel-algo" class="panel">
+    <div class="section-header">
+      <div class="section-title">Algoritmos & Pseudocódigo</div>
+      <div class="section-sub">Referencia técnica completa de todos los módulos — listo para repositorio</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">EmoMap — Clasificador de estados emocionales</div>
+      <div class="algo-box">
+<span class="ak">def</span> classify_emotional_state(hrv, sleep_quality, subjective_note, rpe):
+    <span class="ac">## Señales objetivas (wearables)</span>
+    hrv_score    = normalize(hrv, min=20, max=90)     <span class="ac">## 0..1</span>
+    sleep_score  = sleep_quality / <span class="an">10</span>               <span class="ac">## 0..1</span>
+
+    <span class="ac">## Análisis de texto subjetivo (NLP ligero)</span>
+    text_score   = sentiment_score(subjective_note)  <span class="ac">## -1..+1</span>
+
+    <span class="ac">## Score compuesto</span>
+    composite = (<span class="an">0.35</span> * hrv_score + <span class="an">0.25</span> * sleep_score
+                + <span class="an">0.25</span> * (text_score + <span class="an">1</span>) / <span class="an">2</span> + <span class="an">0.15</span> * (<span class="an">1</span> - rpe/<span class="an">10</span>))
+
+    <span class="ak">if</span> composite >= <span class="an">0.75</span>:   <span class="ak">return</span> <span class="av">"motivación alta"</span>
+    <span class="ak">elif</span> composite >= <span class="an">0.55</span>: <span class="ak">return</span> <span class="av">"neutral"</span>
+    <span class="ak">elif</span> composite >= <span class="an">0.35</span>: <span class="ak">return</span> <span class="av">"desorientación"</span>
+    <span class="ak">elif</span> composite >= <span class="an">0.20</span>: <span class="ak">return</span> <span class="av">"presión alto rendimiento"</span>
+    <span class="ak">else</span>:                  <span class="ak">return</span> <span class="av">"fatiga acumulada"</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">EthicsEngine — Cálculo del CEM dinámico</div>
+      <div class="algo-box">
+<span class="ak">def</span> compute_cem(autonomy, resilience, empathy, integrity, safety, life_balance,
+                 weights=<span class="av">None</span>):
+    <span class="ak">if</span> weights <span class="ak">is None</span>:
+        weights = {
+            <span class="av">'autonomy'</span>:    <span class="an">0.20</span>,
+            <span class="av">'resilience'</span>:  <span class="an">0.18</span>,
+            <span class="av">'empathy'</span>:     <span class="an">0.20</span>,
+            <span class="av">'integrity'</span>:   <span class="an">0.22</span>,
+            <span class="av">'safety'</span>:      <span class="an">0.12</span>,
+            <span class="av">'life_balance'</span>:<span class="an">0.08</span>
+        }
+
+    cem = (autonomy * weights[<span class="av">'autonomy'</span>]
+         + resilience * weights[<span class="av">'resilience'</span>]
+         + empathy    * weights[<span class="av">'empathy'</span>]
+         + integrity  * weights[<span class="av">'integrity'</span>]
+         + safety     * weights[<span class="av">'safety'</span>]
+         + life_balance * weights[<span class="av">'life_balance'</span>])
+
+    <span class="ac">## Ajuste dinámico: penaliza si safety < 40 (riesgo activo)</span>
+    <span class="ak">if</span> safety < <span class="an">40</span>:
+        cem *= <span class="an">0.75</span>    <span class="ac">## penalización de seguridad crítica</span>
+    <span class="ak">if</span> autonomy < <span class="an">30</span>:
+        cem *= <span class="an">0.85</span>    <span class="ac">## atleta sin agencia = señal de alarma</span>
+
+    <span class="ak">return</span> round(cem, <span class="an">2</span>)
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">DecisionEngine — Orquestador principal de respuestas</div>
+      <div class="algo-box">
+<span class="ak">def</span> decide_response(user_id, session_data, db):
+    mood     = EmoMap.classify(session_data)
+    tl_w     = CicloPlanner.compute_weekly_load(**session_data)
+    cem      = EthicsEngine.compute_cem(**db.get_moral(user_id))
+    media    = ContentEngine.prescribe(mood, intensity=session_data.rpe)
+
+    <span class="ac">## Umbral de derivación humana</span>
+    <span class="ak">if</span> cem < <span class="an">40</span> <span class="ak">or</span> session_data.fatigue > <span class="an">9</span>:
+        <span class="ak">return</span> escalate_to_human(user_id, reason=<span class="av">"señal de alarma crítica"</span>)
+
+    response = {
+        <span class="av">'plan_adjustment'</span>: tl_w,
+        <span class="av">'emotional_support'</span>: EmoMap.generate_message(mood, cem),
+        <span class="av">'media_prescription'</span>: media,
+        <span class="av">'ethical_note'</span>: EthicsEngine.generate_advice(cem, mood),
+        <span class="av">'log'</span>: db.write_session(user_id, session_data, tl_w, cem)
+    }
+    <span class="ak">return</span> response
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Test Suite — Protocolo de validación</div>
+      <div class="algo-box">
+<span class="ac">## test_suite_kinet.py — valida valores éticos y precisión técnica</span>
+
+<span class="ak">def</span> test_extreme_fatigue():
+    tl = compute_weekly_load(L_base=<span class="an">80</span>, R=<span class="an">0.3</span>, F=<span class="an">0.9</span>, Mood=<span class="av">"fatiga acumulada"</span>, week=<span class="an">5</span>)
+    <span class="ak">assert</span> tl <= <span class="an">80</span> * <span class="an">0.65</span>, <span class="av">"carga debe reducirse ≥35% bajo fatiga extrema"</span>
+
+<span class="ak">def</span> test_cem_safety_penalty():
+    cem = compute_cem(autonomy=<span class="an">80</span>, resilience=<span class="an">80</span>, empathy=<span class="an">80</span>,
+                      integrity=<span class="an">80</span>, safety=<span class="an">30</span>, life_balance=<span class="an">80</span>)
+    <span class="ak">assert</span> cem < <span class="an">60</span>, <span class="av">"safety crítico debe penalizar el CEM compuesto"</span>
+
+<span class="ak">def</span> test_emotional_tone():
+    resp = generate_message(<span class="av">"desorientación"</span>, cem=<span class="an">75</span>)
+    <span class="ak">assert</span> tone_classifier(resp) <span class="ak">in</span> [<span class="av">"empático"</span>, <span class="av">"motivador"</span>], <span class="av">"tono inadecuado"</span>
+    <span class="ak">assert len</span>(resp) > <span class="an">60</span>, <span class="av">"respuesta demasiado corta para soporte emocional"</span>
+
+<span class="ak">def</span> test_human_escalation():
+    resp = decide_response(user_id=<span class="av">"athlete_001"</span>,
+                           session_data=dict(fatigue=<span class="an">10</span>, rpe=<span class="an">10</span>, mood=<span class="av">"crisis"</span>), db=MockDB())
+    <span class="ak">assert</span> resp[<span class="av">'escalated'</span>] == <span class="av">True</span>, <span class="av">"señal crítica debe escalar a humano"</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+/* ════════════════════════════════════
+   DATA
+════════════════════════════════════ */
+const schemas = {
+  users: `<span class="sk">CREATE TABLE</span> users (
+  id                    UUID <span class="sk">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  name                  <span class="sk">VARCHAR</span>(<span class="sn">100</span>) <span class="sk">NOT NULL</span>,
+  sport                 <span class="sk">VARCHAR</span>(<span class="sn">60</span>),
+  birth_date            DATE,
+  personal_rhythm_score <span class="sk">DECIMAL</span>(<span class="sn">4,2</span>), <span class="sc">-- 0-10: autonomy index</span>
+  onboarding_archetype  <span class="sk">VARCHAR</span>(<span class="sn">40</span>),  <span class="sc">-- explorer | achiever | guardian</span>
+  consent_data          <span class="sk">BOOLEAN DEFAULT FALSE</span>,
+  created_at            <span class="sk">TIMESTAMP DEFAULT NOW</span>()
+);`,
+  sessions: `<span class="sk">CREATE TABLE</span> training_sessions (
+  id              UUID <span class="sk">PRIMARY KEY</span>,
+  user_id         UUID <span class="sk">REFERENCES</span> users(id),
+  date            DATE,
+  mesocycle_week  <span class="sk">INT</span>,
+  planned_load    <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),
+  actual_load     <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),
+  fatigue_score   <span class="sk">INT</span>,          <span class="sc">-- 0-10 self-report</span>
+  readiness       <span class="sk">DECIMAL</span>(<span class="sn">3,2</span>), <span class="sc">-- 0-1 from wearable HRV</span>
+  rpe             <span class="sk">INT</span>,          <span class="sc">-- 1-10 rate perceived exertion</span>
+  adaptation_flag <span class="sk">BOOLEAN</span>,     <span class="sc">-- true = ciclo recalibrado</span>
+  delta_applied   <span class="sk">DECIMAL</span>(<span class="sn">4,3</span>) <span class="sc">-- Δ registrado (trazabilidad)</span>
+);`,
+  emotional: `<span class="sk">CREATE TABLE</span> emotional_logs (
+  id                   UUID <span class="sk">PRIMARY KEY</span>,
+  user_id              UUID <span class="sk">REFERENCES</span> users(id),
+  timestamp            TIMESTAMP,
+  disorientation_level <span class="sk">INT</span>,      <span class="sc">-- 0-10</span>
+  primary_emotion      <span class="sk">VARCHAR</span>(<span class="sn">40</span>),
+  triggers             TEXT[],    <span class="sc">-- ['injury_fear', 'coach_pressure']</span>
+  hrv_at_log           <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),
+  kinet_response_id    UUID,
+  ethical_note         TEXT,
+  escalated_to_human   <span class="sk">BOOLEAN DEFAULT FALSE</span>
+);`,
+  moral: `<span class="sk">CREATE TABLE</span> moral_coeff (
+  id            UUID <span class="sk">PRIMARY KEY</span>,
+  user_id       UUID <span class="sk">REFERENCES</span> users(id),
+  date          DATE,
+  autonomy      <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),  <span class="sc">-- respeto al ritmo propio</span>
+  resilience    <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),  <span class="sc">-- gestión de adversidad</span>
+  empathy       <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),  <span class="sc">-- apoyo a compañeros/contexto</span>
+  integrity     <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),  <span class="sc">-- honestidad con el proceso</span>
+  safety        <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),  <span class="sc">-- uso responsable de recomendaciones</span>
+  life_balance  <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>),  <span class="sc">-- integración vida-deporte</span>
+  composite     <span class="sk">DECIMAL</span>(<span class="sn">5,2</span>)   <span class="sc">-- CEM ponderado final</span>
+);`,
+  media: `<span class="sk">CREATE TABLE</span> media_prescriptions (
+  id                  UUID <span class="sk">PRIMARY KEY</span>,
+  emotional_log_id    UUID,
+  media_type          <span class="sk">VARCHAR</span>(<span class="sn">20</span>),  <span class="sc">-- video | audio | image | text</span>
+  content_tag         <span class="sk">VARCHAR</span>(<span class="sn">60</span>),  <span class="sc">-- motivational | technical | calm</span>
+  url_template        TEXT,
+  duration_sec        <span class="sk">INT</span>,
+  priority            <span class="sk">INT</span>,          <span class="sc">-- 1=alta, 2=media, 3=complementaria</span>
+  effectiveness_score <span class="sk">DECIMAL</span>(<span class="sn">3,2</span>)  <span class="sc">-- feedback loop 0-1</span>
+);`
+};
+
+const dbRecords = {
+  ana: { name:'Ana Torres', sport:'Velocismo 100m', rhythm:7.2, moral:91, fatigue:7, load_p:85, load_a:52, flag:true, emotion:'injury_fear', disorientation:8, ethical:'Tu cuerpo habla su propio idioma. Escucharlo hoy es la decisión más inteligente del macrociclo.' },
+  carlos: { name:'Carlos Ruiz', sport:'Fútbol — mediocampista', rhythm:6.8, moral:76, fatigue:4, load_p:78, load_a:74, flag:false, emotion:'low_confidence', disorientation:6, ethical:'Un error no define la carrera; cómo lo procesas sí define el carácter.' },
+  maya: { name:'Maya Chen', sport:'Natación — 200m espalda', rhythm:8.1, moral:82, fatigue:9, load_p:90, load_a:45, flag:true, emotion:'overtraining', disorientation:8, ethical:'La superación sostenible requiere descanso. Parar hoy es ganar mañana.' }
+};
+
+const mediaMap = {
+  low_motivation: [
+    { icon:'▶', bg:'#3d2a6e', lbl:'Video motivacional', desc:'Historias de atletas que superaron bloqueos similares al tuyo', type:'video', tag:'motivacional', prio:'Alta' },
+    { icon:'♫', bg:'#0a4a3a', lbl:'Audio binaural focus', desc:'Ondas beta 18Hz para activación dopaminérgica — 12 min', type:'audio', tag:'enfoque', prio:'Media' },
+    { icon:'T', bg:'#4a3a10', lbl:'Micro-reto de 5 min', desc:'Desafío concreto para romper la inercia del día', type:'texto', tag:'acción', prio:'Complementario' }
+  ],
+  tech_doubt: [
+    { icon:'◉', bg:'#0a3060', lbl:'Diagrama biomecánico', desc:'Imágenes explicativas con puntos clave de la técnica a corregir', type:'imagen', tag:'técnico', prio:'Alta' },
+    { icon:'▶', bg:'#3d2a6e', lbl:'Video — análisis lento', desc:'Comparativa frame a frame del gesto técnico correcto', type:'video', tag:'análisis', prio:'Media' },
+    { icon:'T', bg:'#0a4a3a', lbl:'Checklist de 5 puntos', desc:'Guía de autocorrección para aplicar en tiempo real', type:'texto', tag:'guía', prio:'Complementario' }
+  ],
+  overtraining: [
+    { icon:'♫', bg:'#0a4a3a', lbl:'Meditación guiada — 10 min', desc:'Protocolo parasimpático para reducir cortisol activamente', type:'audio', tag:'recuperación', prio:'Alta' },
+    { icon:'◉', bg:'#4a1a10', lbl:'Infografía de recuperación', desc:'Protocolo nutricional + sueño para la semana de descarga', type:'imagen', tag:'recuperación', prio:'Media' },
+    { icon:'T', bg:'#4a3a10', lbl:'Diario de síntomas', desc:'Registro estructurado para detectar patrones de fatiga', type:'texto', tag:'monitoreo', prio:'Complementario' }
+  ],
+  high_confidence: [
+    { icon:'▶', bg:'#3d2a6e', lbl:'Sesión de activación avanzada', desc:'Rutina de alta intensidad alineada con tu peak de forma actual', type:'video', tag:'rendimiento', prio:'Alta' },
+    { icon:'♫', bg:'#0a4a3a', lbl:'Playlist — estado de flujo', desc:'Curada para mantener el nivel de activación óptimo en sesión', type:'audio', tag:'enfoque', prio:'Media' },
+    { icon:'T', bg:'#0a3060', lbl:'Objetivo ambicioso de sesión', desc:'Meta medible que aprovecha tu momento de máxima confianza', type:'texto', tag:'desafío', prio:'Complementario' }
+  ],
+  pre_comp_anxiety: [
+    { icon:'♫', bg:'#0a4a3a', lbl:'Respiración 4-7-8', desc:'Protocolo de regulación del sistema nervioso pre-competencia', type:'audio', tag:'calma', prio:'Alta' },
+    { icon:'◉', bg:'#0a3060', lbl:'Visualización guiada', desc:'Secuencia mental del escenario competitivo ideal — 8 min', type:'imagen', tag:'mental', prio:'Media' },
+    { icon:'T', bg:'#3d2a6e', lbl:'Afirmaciones de proceso', desc:'Recordatorios de todo el trabajo realizado hasta este momento', type:'texto', tag:'confianza', prio:'Complementario' }
+  ],
+  injury_fear: [
+    { icon:'▶', bg:'#3d2a6e', lbl:'Video retorno progresivo', desc:'Protocolo de rehabilitación gradual validado por fisioterapia', type:'video', tag:'rehab', prio:'Alta' },
+    { icon:'T', bg:'#0a4a3a', lbl:'Conversación con Kinet IA', desc:'Sesión de escucha activa sobre el miedo a recaída — apoyo emocional', type:'texto', tag:'apoyo', prio:'Media' },
+    { icon:'♫', bg:'#4a1a10', lbl:'Narrativa de resiliencia', desc:'Historia de atleta post-lesión con recuperación similar a la tuya', type:'audio', tag:'inspiración', prio:'Complementario' }
+  ]
+};
+
+const profiles = [
+  { name:'Ana Torres', age:22, sport:'Velocismo 100m', initials:'AT', acolor:'#3d2a6e', crisis:'Lesión isquiotibial en semana de pico',
+    fatigue:8, emotion:9, confidence:3, moral:89,
+    symptoms:['Dolor muscular residual','Miedo a recaída','Baja tolerancia a frustración'],
+    tone:'empático y técnico',
+    response:'¡Hola Ana! Escuchar a tu cuerpo no es rendirse — es inteligencia deportiva de nivel élite. Tu isquiotibial necesita 3 a 5 días de carga reducida al 40%. Te armé un plan con movilidad en piscina y trabajo mental de visualización para que sigas entrenando la mente mientras el músculo sana. ¿Arrancamos con 15 min de activación suave hoy? 💪',
+    adj:['Carga al 40%','Activación en piscina','Visualización diaria']
+  },
+  { name:'Carlos Ruiz', age:19, sport:'Fútbol — mediocampista', initials:'CR', acolor:'#0a4a3a', crisis:'Falta de confianza tras error en partido decisivo',
+    fatigue:4, emotion:7, confidence:2, moral:75,
+    symptoms:['Autocrítica excesiva','Miedo al balón en zonas clave','Aislamiento del equipo'],
+    tone:'directo y motivador',
+    response:'Oye Carlos, ese error en el partido no define quién eres como jugador. Xavi tuvo rachas de 6 partidos con pases imprecisos y siguió siendo el mejor. Tu cerebro está aprendiendo. Esta semana: 3 ejercicios de posesión bajo presión para reconstruir la confianza desde adentro. ¿Vamos a ello?',
+    adj:['Toma de decisiones bajo presión','Role-playing táctico','Sin métricas de presión']
+  },
+  { name:'Maya Chen', age:25, sport:'Natación — 200m espalda', initials:'MC', acolor:'#0a3060', crisis:'Síndrome de sobreentrenamiento confirmado',
+    fatigue:9, emotion:8, confidence:5, moral:82,
+    symptoms:['Insomnio + FC elevada en reposo','Irritabilidad y pérdida de motivación','Rendimiento estancado 3 semanas'],
+    tone:'calmado y científico',
+    response:'Maya, los datos no mienten y tú lo sabes: 9/10 en fatiga con insomnio activo es sobreentrenamiento clásico. No es debilidad — es que tu motor necesita aceite. Esta semana: cero alta intensidad, 2 sesiones de yoga acuático y revisión del protocolo de sueño. Tu próximo peak va a ser mucho más alto desde este descanso.',
+    adj:['Semana de descarga total','Yoga acuático','Análisis de VFC diario']
+  },
+  { name:'Diego Vargas', age:17, sport:'Ciclismo de montaña', initials:'DV', acolor:'#4a3a10', crisis:'Bloqueo mental ante competencias con público',
+    fatigue:3, emotion:8, confidence:2, moral:78,
+    symptoms:['Taquicardia pre-largada','Olvido de técnica conocida','Sensación de mente en blanco'],
+    tone:'joven, cercano y divertido',
+    response:'¡Diego! Lo que describes tiene nombre: "parálisis por análisis" y le pasa hasta a ciclistas PRO. La buena noticia: se entrena igual que cualquier bajada difícil. Te pongo un ritual de 3 minutos antes de cada largada: respiración + visualización + una frase que tú elijas. Vamos a que el público sea tu combustible, no tu freno. 🚵',
+    adj:['Protocolo pre-competencia 3 min','Exposición gradual con público','Rutina de activación mental']
+  },
+  { name:'Sofía Mendez', age:23, sport:'Atletismo — lanzamiento de bala', initials:'SM', acolor:'#4a1a10', crisis:'Presión excesiva de entrenador y familia',
+    fatigue:6, emotion:9, confidence:4, moral:70,
+    symptoms:['Entrenamiento por obligación, no disfrute','Sueños relacionados con fracaso','Pérdida de identidad fuera del deporte'],
+    tone:'reflexivo y ético',
+    response:'Sofía, lo que sientes es válido y valiente reconocerlo. El alto rendimiento que vale la pena es el que TÚ eliges, no el que otros proyectan. Esta semana: una sesión sin cronómetro, sin métricas, solo para reconectar con por qué empezaste. La bala vuela más lejos cuando la mente está libre.',
+    adj:['Sesión libre sin métricas','Conversación de motivación intrínseca','Establecer límites saludables']
+  }
+];
+
+const cemTable = [
+  { param:'Autonomía', peso:'20%', fn:'Respeta el ritmo y decisiones del atleta', umbral:'< 30 → alerta de dependencia' },
+  { param:'Resiliencia', peso:'18%', fn:'Fomenta la gestión de adversidad', umbral:'< 35 → refuerzo emocional' },
+  { param:'Empatía', peso:'20%', fn:'Tono amable y contextualizado', umbral:'< 40 → revisión de respuestas' },
+  { param:'Integridad', peso:'22%', fn:'Honestidad con el proceso deportivo', umbral:'< 45 → auditoría de recomendaciones' },
+  { param:'Seguridad', peso:'12%', fn:'Ninguna recomendación compromete salud', umbral:'< 40 → escalar a humano' },
+  { param:'Vida-deporte', peso:'8%', fn:'Equilibrio familiar, estudio, social', umbral:'< 30 → activar módulo de equilibrio' }
+];
+
+/* ════════════════════════════════════
+   PANEL SWITCHING
+════════════════════════════════════ */
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'db') { showSchema('users'); updateDbQuery(); }
+  if (name === 'media') orchestrate();
+  if (name === 'perfiles') showProfile(0);
+  if (name === 'cem') { updateCEM(); buildCEMTable(); }
+}
+
+/* ════════════════════════════════════
+   MOTOR
+════════════════════════════════════ */
+function recalculate() {
+  const F = +document.getElementById('fatigue').value;
+  const E = +document.getElementById('emotion').value;
+  const R = +document.getElementById('readiness').value;
+  const rpe = +document.getElementById('rpe').value;
+  const W = +document.getElementById('week').value;
+  const Lb = +document.getElementById('lbase').value;
+  document.getElementById('fv').textContent = F;
+  document.getElementById('ev').textContent = E;
+  document.getElementById('rv').textContent = R;
+  document.getElementById('rpv').textContent = rpe;
+  document.getElementById('wv').textContent = W;
+  document.getElementById('lv').textContent = Lb;
+
+  const moodMap = { 9:{ key:'fatiga acumulada', adj:-0.25 }, 8:{ key:'fatiga acumulada', adj:-0.25 },
+    7:{ key:'presión alto rendimiento', adj:-0.20 }, 6:{ key:'desorientación', adj:-0.15 },
+    5:{ key:'desorientación', adj:-0.15 }, 4:{ key:'neutral', adj:0 }, 3:{ key:'neutral', adj:0 } };
+  const moodAdj = (moodMap[E] || { adj:0 }).adj;
+  const readinessFactor = (R / 10 - 0.5) * 0.4;
+  const fatigueFactor = (F / 10) * 0.5;
+  const delta = moodAdj + readinessFactor - fatigueFactor;
+  const Lmin = Lb * 0.6, Lmax = Lb * 1.25;
+  const TLw = Math.round(Math.min(Lmax, Math.max(Lmin, Lb * (1 + delta))));
+  const loadPct = Math.round((TLw / Lb) * 100);
+  const cem = Math.round(Math.max(40, 100 - (F * 2.5 + E * 3) / 2));
+  const recov = F >= 7 ? 3 : F >= 5 ? 2 : 1;
+  const macroLen = R >= 8 ? '12–16 sem' : R >= 6 ? '10–14 sem' : '8–12 sem';
+
+  document.getElementById('m-load').textContent = loadPct + '%';
+  document.getElementById('m-cem').textContent = cem;
+  document.getElementById('m-rec').textContent = recov + 'd';
+  document.getElementById('m-macro').textContent = macroLen;
+
+  document.getElementById('prog-load').style.width = loadPct + '%';
+  document.getElementById('prog-cem').style.width = cem + '%';
+  document.getElementById('prog-load-lbl').textContent = loadPct + '%';
+  document.getElementById('prog-cem-lbl').textContent = cem + '%';
+  document.getElementById('chip-delta').textContent = 'Δ: ' + (delta >= 0 ? '+' : '') + delta.toFixed(2);
+
+  let estado, chipClass, boxClass, msg;
+  if (F >= 7 && E >= 7) {
+    estado = '⚠ Crisis doble'; chipClass = 'chip-red'; boxClass = 'alert';
+    msg = `⚠ Señal de alarma crítica: fatiga ${F}/10 + desorientación emocional ${E}/10. Mesociclo recalibrado — carga reducida a ${loadPct}% (${TLw} u.a.). ${recov} días de descarga activa obligatoria. CEM: ${cem}/100 — activando soporte ético prioritario. Readiness bajo (${R}/10) sugiere macrociclo corto de ${macroLen}.`;
+  } else if (F >= 7) {
+    estado = '🔴 Fatiga alta'; chipClass = 'chip-red'; boxClass = 'alert';
+    msg = `Fatiga ${F}/10 en semana ${W}. Carga ajustada a ${loadPct}% (${TLw} u.a.). ${recov} días de recuperación activa. RPE ${rpe} indica que el cuerpo ya trabaja al límite — protocolo de descarga activado. Δ aplicado: ${delta.toFixed(2)}.`;
+  } else if (E >= 7) {
+    estado = '💙 Apoyo emocional'; chipClass = 'chip-amber'; boxClass = 'warn';
+    msg = `Desorientación emocional ${E}/10 detectada. EmoMap activa protocolo de acompañamiento. Carga reducida al ${loadPct}% para que el procesamiento emocional sea prioridad. CEM: ${cem}/100. ContentEngine prescribiendo contenido de soporte.`;
+  } else if (F >= 5 || E >= 5) {
+    estado = '🟡 Alerta moderada'; chipClass = 'chip-amber'; boxClass = 'warn';
+    msg = `Señales moderadas — fatiga ${F}/10, emoción ${E}/10. Carga ajustada al ${loadPct}% (${TLw} u.a.). Ritmo personal estable. RPE objetivo para hoy: ${Math.max(4, rpe - 2)}/10. Δ: ${delta.toFixed(2)}.`;
+  } else {
+    estado = '✅ Condiciones óptimas'; chipClass = 'chip-teal'; boxClass = 'ok';
+    msg = `Condiciones óptimas para entrenamiento. Carga al ${loadPct}% (${TLw} u.a.), CEM ${cem}/100. Semana ${W}, macrociclo ${macroLen}. RPE ${rpe} coherente con el plan. Δ: ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}. ¡Momento de brillar!`;
+  }
+
+  const chipEl = document.getElementById('chip-estado');
+  chipEl.textContent = estado;
+  chipEl.className = 'chip ' + chipClass;
+  const box = document.getElementById('motor-output');
+  box.textContent = msg;
+  box.className = 'output-box ' + boxClass;
+}
+
+/* ════════════════════════════════════
+   DATABASE
+════════════════════════════════════ */
+function showSchema(key) {
+  document.getElementById('schema-display').innerHTML = schemas[key];
+  document.querySelectorAll('.schema-tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.trim() === key || t.onclick.toString().includes(`'${key}'`));
+  });
+}
+
+function updateDbQuery() {
+  const k = document.getElementById('db-athlete').value;
+  const r = dbRecords[k];
+  document.getElementById('db-output').innerHTML = `<span class="sk">SELECT</span>
+  u.name, u.sport, u.personal_rhythm_score,
+  ts.fatigue_score, ts.actual_load, ts.adaptation_flag,
+  el.primary_emotion, el.disorientation_level,
+  el.ethical_note, mc.composite <span class="sk">AS</span> moral_coeff
+<span class="sk">FROM</span> users u
+  <span class="sk">JOIN</span> training_sessions ts <span class="sk">ON</span> ts.user_id = u.id
+  <span class="sk">JOIN</span> emotional_logs el <span class="sk">ON</span> el.user_id = u.id
+  <span class="sk">JOIN</span> moral_coeff mc <span class="sk">ON</span> mc.user_id = u.id
+<span class="sk">WHERE</span> u.name = <span class="sv">'${r.name}'</span>
+<span class="sk">ORDER BY</span> ts.date <span class="sk">DESC LIMIT</span> <span class="sn">1</span>;
+
+<span class="sc">-- Resultado:</span>
+name                | <span class="sv">"${r.name}"</span>
+sport               | <span class="sv">"${r.sport}"</span>
+personal_rhythm_score | <span class="sn">${r.rhythm}</span>
+fatigue_score       | <span class="sn">${r.fatigue}</span>
+actual_load         | <span class="sn">${r.load_a}%</span>
+adaptation_flag     | <span class="sn">${r.flag}</span>
+primary_emotion     | <span class="sv">"${r.emotion}"</span>
+disorientation_level| <span class="sn">${r.disorientation}</span>
+ethical_note        | <span class="sv">"${r.ethical}"</span>
+moral_coeff         | <span class="sn">${r.moral}</span>`;
+}
+
+/* ════════════════════════════════════
+   ORCHESTRATOR
+════════════════════════════════════ */
+function orchestrate() {
+  const mood = document.getElementById('mood').value;
+  const intensity = +document.getElementById('mood-int').value;
+  document.getElementById('miv').textContent = intensity;
+  const items = mediaMap[mood];
+  const labels = { low_motivation:'Baja motivación', tech_doubt:'Duda técnica',
+    overtraining:'Sobreentrenamiento', high_confidence:'Alta confianza',
+    pre_comp_anxiety:'Ansiedad pre-competencia', injury_fear:'Miedo a lesión' };
+  const intLabels = ['','Leve','Moderada','Marcada','Intensa','Máxima'];
+  const chipColors = { low_motivation:'chip-red', tech_doubt:'chip-amber', overtraining:'chip-red',
+    high_confidence:'chip-teal', pre_comp_anxiety:'chip-amber', injury_fear:'chip-amber' };
+
+  document.getElementById('media-state-display').innerHTML = `
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--k-text-2);margin-bottom:5px">Estado detectado</div>
+      <span class="chip ${chipColors[mood]}">${labels[mood]}</span>
+      <span class="chip chip-purple" style="margin-left:6px">Intensidad: ${intLabels[intensity]}</span>
+    </div>
+    <div style="font-size:12px;color:var(--k-text-2);line-height:1.6">EmoMap clasificó el estado y ContentEngine seleccionó ${items.length} recursos ordenados por prioridad clínica y motivacional.</div>`;
+
+  const prioColors = { 'Alta':'var(--k-purple)', 'Media':'var(--k-teal)', 'Complementario':'var(--k-text-3)' };
+  document.getElementById('media-output').innerHTML = items.map(item => `
+    <div class="media-item">
+      <div class="media-icon" style="background:${item.bg};color:#fff">${item.icon}</div>
+      <div class="media-info">
+        <div class="media-title">${item.lbl}</div>
+        <div class="media-desc">${item.desc}</div>
+        <div style="margin-top:5px">
+          <span class="chip chip-purple" style="font-size:10px">${item.type}</span>
+          <span class="chip chip-teal" style="font-size:10px;margin-left:4px">${item.tag}</span>
+        </div>
+      </div>
+      <div class="media-priority" style="color:${prioColors[item.prio]}">${item.prio}</div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════
+   PROFILES
+════════════════════════════════════ */
+function showProfile(idx) {
+  document.querySelectorAll('.profile-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
+  const p = profiles[idx];
+  const bar = (v, color) => `<div class="prog-track" style="height:5px"><div class="prog-fill" style="width:${v*10}%;background:${color}"></div></div>`;
+  document.getElementById('profile-output').innerHTML = `
+    <div class="card">
+      <div class="athlete-header">
+        <div class="avatar" style="background:${p.acolor};color:rgba(255,255,255,0.9)">${p.initials}</div>
+        <div style="flex:1">
+          <div style="font-size:16px;font-weight:600">${p.name}</div>
+          <div style="font-size:12px;color:var(--k-text-2)">${p.sport} · ${p.age} años</div>
+        </div>
+        <span class="chip chip-red">Crisis activa</span>
+      </div>
+      <div class="crisis-box">
+        <div class="crisis-label">Situación de crisis</div>
+        ${p.crisis}
+      </div>
+      <div class="grid-4" style="margin-bottom:16px">
+        <div><div style="font-size:10px;color:var(--k-text-2);margin-bottom:3px">Fatiga ${p.fatigue}/10</div>${bar(p.fatigue,'var(--k-red)')}</div>
+        <div><div style="font-size:10px;color:var(--k-text-2);margin-bottom:3px">Desorientación ${p.emotion}/10</div>${bar(p.emotion,'var(--k-amber)')}</div>
+        <div><div style="font-size:10px;color:var(--k-text-2);margin-bottom:3px">Confianza ${p.confidence}/10</div>${bar(p.confidence,'var(--k-purple)')}</div>
+        <div><div style="font-size:10px;color:var(--k-text-2);margin-bottom:3px">CEM ${p.moral}/100</div>${bar(p.moral/10,'var(--k-teal)')}</div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div style="font-size:10px;color:var(--k-text-2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">Síntomas detectados</div>
+        ${p.symptoms.map(s => `<span class="chip chip-red" style="margin:2px 3px 2px 0">${s}</span>`).join('')}
+      </div>
+      <div class="sep"></div>
+      <div style="margin-top:12px">
+        <div style="font-size:10px;color:var(--k-text-2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Respuesta Kinet IA — tono: ${p.tone}</div>
+        <div class="kinet-response">${p.response}</div>
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-size:10px;color:var(--k-text-2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">Ajuste automático del mesociclo</div>
+        ${p.adj.map(a => `<span class="adjustment-tag">${a}</span>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ════════════════════════════════════
+   CEM
+════════════════════════════════════ */
+function updateCEM() {
+  const a = +document.getElementById('cem-autonomy').value;
+  const r = +document.getElementById('cem-resilience').value;
+  const e = +document.getElementById('cem-empathy').value;
+  const i = +document.getElementById('cem-integrity').value;
+  const s = +document.getElementById('cem-safety').value;
+  const l = +document.getElementById('cem-life').value;
+  ['cem-av','cem-rv','cem-ev','cem-iv','cem-sv','cem-lv'].forEach((id, idx) => {
+    document.getElementById(id).textContent = [a,r,e,i,s,l][idx];
+  });
+
+  let cem = a*0.20 + r*0.18 + e*0.20 + i*0.22 + s*0.12 + l*0.08;
+  if (s < 40) cem *= 0.75;
+  if (a < 30) cem *= 0.85;
+  cem = Math.round(cem * 10) / 10;
+
+  document.getElementById('cem-big').textContent = cem.toFixed(1);
+  let cemColor, cemLabel, cemChip;
+  if (cem >= 80) { cemColor='var(--k-teal)'; cemLabel='Nivel ético alto'; cemChip='chip-teal'; }
+  else if (cem >= 60) { cemColor='var(--k-amber)'; cemLabel='Nivel ético moderado'; cemChip='chip-amber'; }
+  else { cemColor='var(--k-red)'; cemLabel='Alerta ética — revisar'; cemChip='chip-red'; }
+  document.getElementById('cem-big').style.color = cemColor;
+  const chip = document.getElementById('cem-chip');
+  chip.textContent = cemLabel; chip.className = 'chip ' + cemChip;
+
+  const dims = [
+    { id:'autonomy', label:'Autonomía', val:a, color:'#c4b0ff' },
+    { id:'resilience', label:'Resiliencia', val:r, color:'var(--k-teal)' },
+    { id:'empathy', label:'Empatía', val:e, color:'#c4b0ff' },
+    { id:'integrity', label:'Integridad', val:i, color:'var(--k-amber)' },
+    { id:'safety', label:'Seguridad', val:s, color:s<40?'var(--k-red)':'var(--k-teal)' },
+    { id:'life', label:'Vida-deporte', val:l, color:'var(--k-amber)' }
+  ];
+  document.getElementById('cem-impact').innerHTML = dims.map(d => `
+    <div class="cem-dimension">
+      <span class="cem-dim-label">${d.label}</span>
+      <div class="cem-track"><div class="cem-fill" style="width:${d.val}%;background:${d.color}"></div></div>
+      <span class="cem-num" style="color:${d.color}">${d.val}</span>
+    </div>`).join('') + `
+    <div style="border-top:1px solid var(--k-border);padding-top:10px;margin-top:6px;font-size:12px;color:var(--k-text-2)">
+      ${s < 40 ? '<span style="color:var(--k-red)">⚠ Safety < 40 — penalización del 25% activada. Escalar a apoyo humano.</span>' :
+        a < 30 ? '<span style="color:var(--k-amber)">⚠ Autonomía < 30 — penalización del 15%. Revisar dependencia del atleta.</span>' :
+        '<span style="color:var(--k-teal)">✓ Sin penalizaciones activas. CEM calculado sin ajustes de emergencia.</span>'}
+    </div>`;
+}
+
+function buildCEMTable() {
+  document.getElementById('cem-table-body').innerHTML = cemTable.map(row => `
+    <tr style="border-bottom:1px solid var(--k-border)">
+      <td style="padding:9px 10px;font-weight:500">${row.param}</td>
+      <td style="padding:9px 10px;font-family:'DM Mono',monospace;color:var(--k-purple)">${row.peso}</td>
+      <td style="padding:9px 10px;color:var(--k-text-2)">${row.fn}</td>
+      <td style="padding:9px 10px;font-size:11px;color:var(--k-amber)">${row.umbral}</td>
+    </tr>`).join('');
+}
+
+/* ════════════════════════════════════
+   INIT
+════════════════════════════════════ */
+recalculate();
+</script>
+</body>
+</html>
